@@ -22,6 +22,16 @@ body {
   background: #f8fafc;
 }
 
+.calendar-day.day-blocked {
+  border-color: #fca5a5;
+  background: #fff7f7;
+}
+
+.calendar-day.day-blocked .availability-label {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 .calendar-day.selected {
   border: 2px solid #171717;
   background: #fafafa;

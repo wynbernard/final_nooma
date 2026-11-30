@@ -5,6 +5,7 @@ date_default_timezone_set('Asia/Manila');
 
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/conn.php';
+require_once __DIR__ . '/ReservationDayBlockStorage.php';
 
 // =========================================================================
 // 1. AUTHENTICATION & METHOD CHECK
@@ -41,6 +42,7 @@ $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 if (defined('PDO::MYSQL_ATTR_USE_BUFFERED_QUERY')) {
     $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
 }
+ensureReservationDayBlocksTable($pdo);
 
 // =========================================================================
 // 3. EXTRACT & VALIDATE INPUTS
@@ -200,6 +202,19 @@ $endDateTimeSql = $endDate->format('Y-m-d') . " {$endTimeSql}";
 
 try {
     $pdo->beginTransaction();
+
+    $blockedDayStmt = $pdo->prepare("
+        SELECT block_date
+        FROM reservation_day_blocks
+        WHERE block_date = :block_date
+        LIMIT 1
+    ");
+    $blockedDayStmt->execute([':block_date' => $startDate->format('Y-m-d')]);
+    $isBlockedDay = $blockedDayStmt->fetchColumn() !== false;
+    $blockedDayStmt->closeCursor();
+    if ($isBlockedDay) {
+        throw new RuntimeException('Reservations are blocked for this day.');
+    }
 
     $statusStmt = $pdo->prepare("
         SELECT status_id

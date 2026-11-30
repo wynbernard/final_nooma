@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const calendarData = window.reservationCalendarData || {};
 
   const calendarEvents = calendarData.events || {};
+  const blockedDates = new Set((calendarData.blockedDates || []).map(String));
 
   const dailyList = document.getElementById("dailyReservationList");
 
@@ -225,20 +226,26 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     document.querySelectorAll("[data-calendar-date]").forEach((day) => {
-      const unavailable = isCalendarDateFullyUnavailable(
-        day.dataset.calendarDate,
-      );
-      day.disabled = unavailable;
-      day.classList.toggle("cursor-not-allowed", unavailable);
-      day.classList.toggle("opacity-50", unavailable);
+      const dayDate = day.dataset.calendarDate;
+      const isBlocked = blockedDates.has(dayDate);
+      const unavailable = isCalendarDateFullyUnavailable(dayDate);
+      const disabledByCapacity = unavailable && !isBlocked;
+      day.disabled = disabledByCapacity;
+      day.classList.toggle("day-blocked", isBlocked);
+      day.classList.toggle("cursor-not-allowed", disabledByCapacity);
+      day.classList.toggle("opacity-50", disabledByCapacity);
       const availabilityLabel = day.querySelector(".availability-label");
       if (availabilityLabel) {
-        const isPastDate = day.dataset.calendarDate < calendarData.today;
-        availabilityLabel.textContent = isPastDate
-          ? "Past date"
-          : unavailable
+        const isPastDate = dayDate < calendarData.today;
+        if (isPastDate) {
+          availabilityLabel.textContent = "Past date";
+        } else if (isBlocked) {
+          availabilityLabel.textContent = "Blocked";
+        } else {
+          availabilityLabel.textContent = unavailable
             ? "Fully occupied"
             : "Available";
+        }
       }
     });
 
@@ -265,14 +272,40 @@ document.addEventListener("DOMContentLoaded", function () {
     if (addReservationButton) {
       addReservationButton.dataset.date = date;
       const isPastDate = date < calendarData.today;
-      addReservationButton.disabled = isPastDate;
-      addReservationButton.title = isPastDate
-        ? "Reservations cannot be added for past dates"
-        : "";
-      addReservationButton.classList.toggle("cursor-not-allowed", isPastDate);
-      addReservationButton.classList.toggle("bg-slate-400", isPastDate);
-      addReservationButton.classList.toggle("bg-slate-900", !isPastDate);
-      addReservationButton.classList.toggle("hover:bg-slate-800", !isPastDate);
+      const isBlocked = blockedDates.has(date);
+      const cannotReserve = isPastDate || isBlocked;
+      addReservationButton.disabled = cannotReserve;
+      if (isPastDate) {
+        addReservationButton.title = "Reservations cannot be added for past dates";
+      } else if (isBlocked) {
+        addReservationButton.title = "Reservations are blocked for this date";
+      } else {
+        addReservationButton.title = "";
+      }
+      addReservationButton.classList.toggle("cursor-not-allowed", cannotReserve);
+      addReservationButton.classList.toggle("bg-slate-400", cannotReserve);
+      addReservationButton.classList.toggle("bg-slate-900", !cannotReserve);
+      addReservationButton.classList.toggle("hover:bg-slate-800", !cannotReserve);
+    }
+
+    const dayBlockAction = document.getElementById("dayBlockAction");
+    const dayBlockDate = document.getElementById("dayBlockDate");
+    const toggleDayBlockBtn = document.getElementById("toggleDayBlockBtn");
+    if (dayBlockAction && dayBlockDate && toggleDayBlockBtn) {
+      const isBlocked = blockedDates.has(date);
+      const isPastDate = date < calendarData.today;
+      dayBlockDate.value = date;
+      dayBlockAction.value = isBlocked ? "unblock" : "block";
+      toggleDayBlockBtn.textContent = isBlocked ? "Unblock day" : "Block day";
+      toggleDayBlockBtn.disabled = isPastDate && !isBlocked;
+      toggleDayBlockBtn.title =
+        isPastDate && !isBlocked ? "Past dates are already unavailable" : "";
+      toggleDayBlockBtn.classList.toggle("bg-emerald-50", isBlocked);
+      toggleDayBlockBtn.classList.toggle("text-emerald-700", isBlocked);
+      toggleDayBlockBtn.classList.toggle("hover:bg-emerald-100", isBlocked);
+      toggleDayBlockBtn.classList.toggle("bg-rose-50", !isBlocked);
+      toggleDayBlockBtn.classList.toggle("text-rose-700", !isBlocked);
+      toggleDayBlockBtn.classList.toggle("hover:bg-rose-100", !isBlocked);
     }
 
     // No reservations
@@ -691,6 +724,62 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  const dayBlockForm = document.getElementById("dayBlockForm");
+  const dayBlockAction = document.getElementById("dayBlockAction");
+  const blockDayConfirmModal = document.getElementById(
+    "blockDayConfirmModal",
+  );
+  const blockDayConfirmDate = document.getElementById("blockDayConfirmDate");
+  const confirmBlockDayButton = document.getElementById("confirmBlockDay");
+  let allowBlockDaySubmission = false;
+
+  function closeBlockDayConfirmation() {
+    blockDayConfirmModal?.classList.add("hidden");
+    blockDayConfirmModal?.classList.remove("flex");
+    allowBlockDaySubmission = false;
+    document.getElementById("toggleDayBlockBtn")?.focus();
+  }
+
+  dayBlockForm?.addEventListener("submit", function (event) {
+    if (dayBlockAction?.value !== "block" || allowBlockDaySubmission) {
+      allowBlockDaySubmission = false;
+      return;
+    }
+
+    event.preventDefault();
+    if (blockDayConfirmDate) {
+      blockDayConfirmDate.textContent = formatDate(
+        document.getElementById("dayBlockDate")?.value || "",
+      );
+    }
+    blockDayConfirmModal?.classList.remove("hidden");
+    blockDayConfirmModal?.classList.add("flex");
+    confirmBlockDayButton?.focus();
+  });
+
+  confirmBlockDayButton?.addEventListener("click", function () {
+    if (!dayBlockForm) return;
+    allowBlockDaySubmission = true;
+    dayBlockForm.requestSubmit();
+  });
+
+  document
+    .getElementById("cancelBlockDayConfirm")
+    ?.addEventListener("click", closeBlockDayConfirmation);
+  document
+    .getElementById("closeBlockDayConfirmModal")
+    ?.addEventListener("click", closeBlockDayConfirmation);
+  blockDayConfirmModal?.addEventListener("click", function (event) {
+    if (event.target === blockDayConfirmModal) {
+      closeBlockDayConfirmation();
+    }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && blockDayConfirmModal?.classList.contains("flex")) {
+      closeBlockDayConfirmation();
+    }
+  });
+
   selectedDateLabel?.addEventListener("click", function () {
     const targetDate = this.dataset.date || activeDate;
     if (!targetDate) return;
@@ -844,6 +933,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const today = window.reservationCalendarData?.today;
     if (activeDate && today && activeDate < today) return;
+    const blockedDates = window.reservationCalendarData?.blockedDates || [];
+    if (blockedDates.includes(activeDate)) return;
 
     if (dateInput && activeDate) {
       dateInput.value = activeDate;
