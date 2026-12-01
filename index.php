@@ -27,6 +27,199 @@ $menu = [
     ['Cocktails',     'Handcrafted evening pours—our balanced Amaretto Sour remains a perennial guest pick.',                  'Guest favorite'],
 ];
 
+// [category, [[item, description, price], ...]]
+$fullMenu = [
+    ['Soups & Salads', [
+        ['Nooma Salad', 'Mesclun greens, apple, candied nuts, balsamic dressing', '₱280'],
+        ['Classic Caesar Salad', 'Romaine, parmesan, croutons, Caesar dressing', '₱280'],
+        ['Pumpkin Soup', 'Cream of pumpkin, ginger, lemongrass', '₱180'],
+        ['Shrimp Bisque Soup', 'Classic shrimp bisque', '₱180'],
+    ]],
+    ['Appetizers', [
+        ['Tuna Kinilaw', 'Tuna, leche de tigre, chili, ginger, calamansi', '₱320'],
+        ['Gambas al Ajillo', 'Shrimps, garlic, chili, olive oil', '₱490'],
+        ['Pritong Isda', 'Nipis, Pinakurat aioli', '₱200'],
+        ['Chicken Chicharon', 'Chicken skin', '₱200'],
+        ['Sisig Pockets', 'Pork head, liver aioli', '₱280'],
+        ['Dinakdakan', 'Pork belly, binakurat, kalamansi, mayonnaise', '₱380'],
+        ['Crispy Pork Dumplings', 'Crispy pork and shrimp', '₱280'],
+        ['Adobo Croquettes', 'Adobo pork, béchamel', '₱240'],
+        ['Crab Croquettes', 'Blue crab croquettes, bisque', '₱320'],
+        ['Crispy Shrimp', 'Shrimp, sinamak gastrique, lumpia wrapper', '₱290'],
+        ['Salpicao', 'Beef tenderloin, garlic, chili', '₱550'],
+    ]],
+    ['Sud-an Karne · From the Land', [
+        ['Bagnet Kare-Kare', 'Crispy pork belly, peanut sauce, vegetables', '₱395'],
+        ['Bagnet Pinakbet', 'Classic pinakbet, lechon kawali', '₱395'],
+        ['Humbakakun', 'Butakahan-style pork humba; egg', '₱380'],
+        ['KFC (Kakabaki Chicken Fritto)', 'Twiced cooked chicken, potatoes, gravy', '₱330'],
+        ['Lambkareta', 'Lambshank, kaldereta olives, carrot, potato', '₱950'],
+        ['Beef Pares', 'USDA beef belly, star anise, sous vide egg, grilled bok choy', '₱395'],
+        ['Pata Karahay', 'Slow-cooked and fried boneless crispy pata', '₱850'],
+        ['Kansi Corned Beef', 'Homemade corned beef, batuan, langka; good for 2–3 pax', '₱990'],
+        ['Lechon Baka', 'Marinated US ribeye, steak fried rice, eggplant puree', '₱1,500'],
+        ['Ribeye', 'Approx. 500g USDA ribeye, chimichurri, grilled vegetables', '₱2,800'],
+    ]],
+    ['Sud-an Dagat · From the Sea', [
+        ['Pan Seared Pompano', 'Pompano, leek butter sauce', '₱520'],
+        ['Salmon', 'Pan-seared salmon, potato confit, balsamic vinegar', '₱545'],
+        ['Seafood Kare-Kare', 'Scallops, shrimp, squid, kare-kare sauce', '₱340'],
+        ['Salmon Sinigang Risotto', 'Salmon, risotto, batuan', '₱650'],
+        ['Sinigang Isda', 'Grilled marinated blue marlin', '₱450'],
+    ]],
+    ['Merienda', [
+        ['Chicken Inasal Tacos', 'Tortilla, Inasal, pickles, atsute aioli', '₱290'],
+        ['Sinuglaw Tostada', 'Tostadas, kinilaw, grilled pork', '₱320'],
+        ['Choriburger', 'Bilbao chorizo patty, sour dough pandesal, homemade fries', '₱280'],
+        ['Pancit Habhab', 'Pancit canton, lechon kawali, fried egg', '₱280'],
+        ['Nooma Palabok', 'Black ink pasta, shrimp sauce, egg', '₱340'],
+    ]],
+    ['Postre · Desserts', [
+        ['Turon at Ube', 'Banana, ube, langka', '₱280'],
+        ['Torrija', 'Soaked brioche, candied peanuts, vanilla', '₱250'],
+        ['Maruya', 'Banana fritters, vanilla ice cream, caramel', '₱180'],
+        ['Chocolate Ganache', 'Dark chocolate, mango puree, Marie', '₱250'],
+    ]],
+    ['Sides', [
+        ['Plain Rice', '', '₱60'],
+        ['Garlic Rice', '', '₱65'],
+        ['Fried Potatoes', '', '₱100'],
+        ['Bread', '', '₱50'],
+    ]],
+    ['Beverages', [
+        ['Bottled Water', '', '₱50'],
+        ['Soda', 'Coke, Coke Zero, Royal, Sprite, Root Beer', '₱95'],
+        ['Coolers', 'Cucumber Mint, Fresh Lemonade, Dragonfruit (seasonal), Lemongrass', '₱160'],
+        ['Fresh Calamansi / Root Beer Float', '', '₱160'],
+        ['Fruit Shake', 'Mango, melon, watermelon', '₱160'],
+        ['Mocktails', 'Tropical Fruity, Pom Almond Fizz, Triple Peach Fizz', '₱220'],
+    ]],
+    ['Signature Cocktails', [
+        ['Popcorn Sour', 'Jameson Irish whiskey, caramel popcorn syrup, citrus, foam, candied popcorn', '₱300'],
+        ['Peachy Pepperita', 'Olmeca reposado, Cointreau, peach syrup, citrus, sweet bell pepper, pink salt, dehydrated orange', '₱300'],
+        ['Salted Guava Spritz', 'Beefeater gin, aperol, pink guava juice, pinch of salt, citrus, tonic water, green peel, mint sprig', '₱300'],
+        ['Passion Fruit Pillar', 'Vodka, passion fruit syrup, butterfly pea tea, mint leaves', '₱300'],
+        ['Sunset Petals', 'Vodka, strawberry syrup, flamed orange syrup, rose syrup, soda water', '₱300'],
+        ['Lychee Martini', 'Vodka, lychee syrup, lemon syrup, soda water', '₱300'],
+        ['Frozen Strawberry Margarita', 'Olmeca, sticky strawberry syrup, triple sec, strawberry fruit', '₱350'],
+    ]],
+    ['Coffee', [
+        ['Espresso', '', '₱115 hot'],
+        ['Americano', '', '₱125 hot · ₱180 iced'],
+        ['Cafe Latte', '', '₱165 hot · ₱180 iced'],
+        ['Cappuccino', '', '₱165 hot · ₱225 iced'],
+        ['Irish Cream Latte', '', '₱180 hot · ₱225 iced'],
+        ['Macadamia Latte', '', '₱180 hot · ₱225 iced'],
+        ['Vanilla Latte', '', '₱180 hot · ₱225 iced'],
+        ['Spanish Latte', '', '₱180 hot · ₱225 iced'],
+    ]],
+    ['Non-Coffee', [
+        ['Hot Choco', '', '₱180'],
+        ['Tea', 'Chamomile, Green Tea with Jasmine, Earl Gray, Lemon & Ginger, English Breakfast, Peppermint', '₱95'],
+    ]],
+    ['Classic Cocktails', [
+        ['Gin Basil Smash', 'Gin, citrus, syrup, basil, sprite', '₱300'],
+        ['Paloma', 'Tequila reposado, grapefruit, agave, citrus, sparkling water', '₱300'],
+        ['Whiskey Sour', 'Bourbon, syrup, citrus, bitters, dehydrated lemon', '₱300'],
+        ['Jungle Bird', 'Dark rum, campari, syrup, citrus, pineapple juice, dehydrated pineapple', '₱300'],
+        ['Cold Rush', 'Blended scotch, honey, citrus, lemon twist', '₱300'],
+        ['Amaretto Sour', 'Amaretto diSaronno, citrus, bitters, foam, dehydrated lemon', '₱300'],
+        ['Old Fashioned', 'Bourbon, sugar, syrup, bitters, orange twist', '₱300'],
+        ['Negroni', 'Gin, campari, sweet vermouth, orange twist', '₱350'],
+        ['Whiskey Highball', 'Blended scotch, soda water, lemon twist', '₱250'],
+        ['GN’T', 'Gin, tonic water, garnish', '₱250'],
+    ]],
+    ['Tequila', [
+        ['1800 Anejo', '', '₱7,800 bottle'],
+        ['1800 Cristalino', '', '₱8,200 bottle'],
+        ['1800 Reposado', '', '₱260 shot · ₱5,300 bottle'],
+        ['1800 Silver', '', '₱230 shot · ₱4,800 bottle'],
+        ['Casa Noble Crystal', '', '₱7,800 bottle'],
+        ['Casadores Reposado', '', '₱3,500 bottle'],
+        ['Clase Azul', '', '₱24,800 bottle'],
+        ['Don Julio Reposado', '', '₱8,500 bottle'],
+        ['Jose Cuervo Gold 700ml', '', '₱150 shot · ₱2,400 bottle'],
+        ['Jose Cuervo Tradicional 700ml', '', '₱180 shot · ₱3,500 bottle'],
+        ['Olmeca', '', '₱2,000 bottle'],
+        ['Patron Reposado', '', '₱8,800 bottle'],
+        ['Patron Silver', '', '₱330 shot · ₱7,700 bottle'],
+        ['Patron El Alto', '', '₱24,500 bottle'],
+        ['Patron El Cielo', '', '₱19,800 bottle'],
+    ]],
+    ['Whiskey / Scotch', [
+        ['Balvenie 12', '', '₱10,800 bottle'],
+        ['Bruichladdich', '', '₱11,500 bottle'],
+        ['Bulleit Bourbon 1L', '', '₱4,500 bottle'],
+        ['Caol Ila 12', '', '₱10,500 bottle'],
+        ['Chivas 18', '', '₱7,000 bottle'],
+        ['Glenfiddich 12 700ml', '', '₱390 shot · ₱6,500 bottle'],
+        ['Glenfiddich 15 700ml', '', '₱9,500 bottle'],
+        ['Glenlivet Founders 700ml', '', '₱5,800 bottle'],
+        ['Jack Daniel Tennessee 1L', '', '₱160 shot · ₱3,500 bottle'],
+        ['Jameson 1L', '', '₱2,400 bottle'],
+        ['J.W. Black 1L', '', '₱180 shot · ₱2,800 bottle'],
+        ['J.W. Black 700ml', '', '₱2,400 bottle'],
+        ['J.W. Double Black 1L', '', '₱270 shot · ₱4,200 bottle'],
+        ['J.W. Gold Label 1L', '', '₱350 shot · ₱6,800 bottle'],
+        ['Macallan 12 Double Cask 700ml', '', '₱12,500 bottle'],
+        ['Macallan 12 Sherry Oak 700ml', '', '₱14,500 bottle'],
+        ['Monkey Shoulder 700ml', '', '₱4,800 bottle'],
+        ['Dewars 12', '', '₱1,400 bottle'],
+        ['Royale Salute', '', '₱14,500 bottle'],
+        ['Dewars White Label', '', '₱2,400 bottle'],
+        ['Singleton 12 700ml', '', '₱330 shot · ₱4,200 bottle'],
+        ['Singleton 15 700ml', '', '₱8,000 bottle'],
+        ['Tenjaku Pure Malt', '', '₱5,700 bottle'],
+        ['Tenjaku Whiskey', '', '₱3,700 bottle'],
+    ]],
+    ['Vodka', [
+        ['Absolut Kurant 700ml', '', '₱2,500 bottle'],
+        ['Absolut Blue 1L', '', '₱130 shot · ₱3,200 bottle'],
+        ['Belvedere 700ml', '', '₱5,400 bottle'],
+        ['Ciroc 750ml', '', '₱6,800 bottle'],
+        ['Grey Goose 750ml', '', '₱290 shot · ₱5,800 bottle'],
+    ]],
+    ['Beer', [
+        ['Desperados', '', '₱130'],
+        ['Corona', '', '₱200'],
+        ['Heineken', '', '₱130'],
+        ['Heineken Silver', '', '₱130'],
+        ['SMB Light', '', '₱110'],
+        ['SMB Pale Pilsen', '', '₱110'],
+        ['Stella', '', '₱250'],
+        ['Super Dry', '', '₱200'],
+        ['All Malt', '', '₱200'],
+        ['Cerveza Blanca', '', '₱200'],
+        ['Cerveza Negra', '', '₱200'],
+    ]],
+    ['Soda / Tonic Water', [
+        ['Soda Water', '', '₱120'],
+        ['Tonic Water', '', '₱120'],
+    ]],
+    ['Gin', [
+        ['Bombay Sapphire', '', '₱200 shot · ₱2,700 bottle'],
+        ['Tanqueray London Dry', '', '₱180 shot · ₱2,400 bottle'],
+        ['Hendrick’s', '', '₱5,500 bottle'],
+    ]],
+    ['Rhum', [
+        ['Bacardi Gold', '', '₱1,480 bottle'],
+        ['Bacardi Superior', '', '₱1,480 bottle'],
+    ]],
+    ['Wine List', [
+        ['Conqueror Merlot', 'Red wine', '₱340 glass · ₱1,100 bottle'],
+        ['Cote Mas Syrah Grenache', 'Red wine', '₱380 glass · ₱1,400 bottle'],
+        ['El Bicho Syra Grenache', 'Red wine', '₱2,950 bottle'],
+        ['Finca Malbec Merlot', 'Red wine', '₱2,100 bottle'],
+        ['Saldo Zinfandel', 'Red wine', '₱6,750 bottle'],
+        ['Mondain', 'Red wine', '₱450 glass · ₱1,750 bottle'],
+        ['Bread and Butter', 'Red wine', '₱3,500 bottle'],
+        ['Conquesta Chardonnay', 'White wine', '₱1,100 bottle'],
+        ['Cote Mas Sauvignon Blanc', 'White wine', '₱1,400 bottle'],
+        ['Marius', 'White wine', '₱1,100 bottle'],
+        ['Belinno Prosecco', 'Sparkling', '₱1,800 bottle'],
+    ]],
+];
+
 $reviews = [
     ['KT A',       'The Beef Pares is a must-try!'],
     ['Kuhh',       'Crispy Shrimp & Amaretto Sour was delicious.'],
@@ -50,6 +243,7 @@ function menuImage(string $name): ?string
 $btnGold  = 'inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-gold px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-navy-950 shadow-lg shadow-gold/15 transition duration-300 hover:-translate-y-0.5 hover:bg-amber-300';
 $btnGhost = 'inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.02] px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:border-gold/70 hover:text-gold';
 $eyebrow  = 'inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold';
+$mapEmbed = 'https://maps.google.com/maps?q=' . rawurlencode($site['name'] . ' ' . $site['address']) . '&output=embed';
 ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -58,7 +252,7 @@ $eyebrow  = 'inline-flex items-center gap-3 text-[11px] font-semibold uppercase 
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#050b1a">
     <title>NOOMA Kitchen + Bar | Bacolod City</title>
-    <link rel="icon" type="image/png" href="<?= e(url('/frontend/public/assets/image.png')) ?>">
+    <link rel="icon" type="image/png" sizes="512x512" href="<?= e(url('/frontend/public/assets/favicon.png')) ?>">
     <meta name="description" content="<?= e($site['name']) ?> in Bacolod: dine-in and takeout, beef pares, crispy shrimp, cocktails. <?= e($site['price']) ?> per person.">
     <?php require __DIR__ . '/frontend/links/tailwind.php'; ?>
 </head>
@@ -69,13 +263,14 @@ $eyebrow  = 'inline-flex items-center gap-3 text-[11px] font-semibold uppercase 
 
 <!-- Navigation -->
 <header class="fixed inset-x-0 top-4 z-40 px-4 sm:top-6">
-    <div class="mx-auto flex max-w-4xl items-center justify-between gap-4 rounded-full border border-white/10 bg-navy-950/80 px-3 py-2 shadow-2xl shadow-black/60 backdrop-blur-xl">
-        <a href="#top" aria-label="<?= e($site['name']) ?>" class="flex h-10 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full px-2 transition opacity-95 hover:opacity-100 sm:w-32">
+    <div class="mx-auto flex max-w-4xl items-center justify-between gap-2 rounded-full border border-white/10 bg-navy-950/80 px-3 py-2 shadow-2xl shadow-black/60 backdrop-blur-xl sm:gap-4">
+        <a href="#top" aria-label="<?= e($site['name']) ?>" class="flex h-10 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full px-2 transition opacity-95 hover:opacity-100 sm:w-32">
             <img src="frontend/public/assets/image.png" alt="<?= e($site['name']) ?>" class="h-full w-full object-contain">
         </a>
 
-        <nav aria-label="Main" class="hidden items-center gap-8 text-xs font-medium uppercase tracking-[0.2em] text-slate-300 md:flex">
+        <nav aria-label="Main" class="hidden items-center gap-8 text-xs font-medium uppercase tracking-[0.2em] text-slate-300 lg:flex">
             <a href="#menu" class="py-1 transition hover:text-gold">Menu</a>
+            <a href="#full-menu" class="py-1 transition hover:text-gold">Full Menu</a>
             <a href="#vibe" class="py-1 transition hover:text-gold">Atmosphere</a>
             <a href="#reviews" class="py-1 transition hover:text-gold">Reviews</a>
             <a href="#visit" class="py-1 transition hover:text-gold">Visit</a>
@@ -83,11 +278,11 @@ $eyebrow  = 'inline-flex items-center gap-3 text-[11px] font-semibold uppercase 
         </nav>
 
         <div class="flex items-center gap-2">
-            <a href="tel:<?= e($site['tel']) ?>" class="whitespace-nowrap rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-gold transition duration-300 hover:bg-gold hover:text-navy-950 sm:px-5">
+            <a href="tel:<?= e($site['tel']) ?>" class="whitespace-nowrap rounded-full border border-gold/40 bg-gold/10 px-2 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-gold transition duration-300 hover:bg-gold hover:text-navy-950 sm:px-5">
                 <span class="sm:hidden">Reserve</span>
                 <span class="hidden sm:inline"><?= e($site['phone']) ?></span>
             </a>
-            <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-white transition hover:border-gold/50 md:hidden">
+            <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-white transition hover:border-gold/50 lg:hidden">
                 <span class="flex flex-col gap-1.5" aria-hidden="true">
                     <span class="block h-[1.5px] w-4 bg-white"></span>
                     <span class="block h-[1.5px] w-4 bg-white"></span>
@@ -97,9 +292,10 @@ $eyebrow  = 'inline-flex items-center gap-3 text-[11px] font-semibold uppercase 
     </div>
 
     <!-- Mobile Dropdown -->
-    <div id="mobile-menu" class="mx-auto mt-2.5 hidden max-w-4xl rounded-3xl border border-white/10 bg-navy-900/95 p-4 shadow-2xl shadow-black/70 backdrop-blur-xl md:hidden">
+    <div id="mobile-menu" class="mx-auto mt-2.5 hidden max-w-4xl rounded-3xl border border-white/10 bg-navy-900/95 p-4 shadow-2xl shadow-black/70 backdrop-blur-xl lg:hidden">
         <nav aria-label="Mobile" class="flex flex-col divide-y divide-white/5 text-xs font-semibold uppercase tracking-[0.2em]">
             <a href="#menu" class="px-4 py-3.5 text-slate-200 transition hover:text-gold">Menu Highlights</a>
+            <a href="#full-menu" class="px-4 py-3.5 text-slate-200 transition hover:text-gold">Full Menu</a>
             <a href="#vibe" class="px-4 py-3.5 text-slate-200 transition hover:text-gold">Day &amp; Night Vibe</a>
             <a href="#reviews" class="px-4 py-3.5 text-slate-200 transition hover:text-gold">Guest Reviews</a>
             <a href="#visit" class="px-4 py-3.5 text-slate-200 transition hover:text-gold">Location &amp; Hours</a>
@@ -242,6 +438,76 @@ $eyebrow  = 'inline-flex items-center gap-3 text-[11px] font-semibold uppercase 
         </div>
     </section>
 
+    <!-- Full Menu -->
+    <section id="full-menu" class="scroll-mt-28 border-y border-white/[0.08] bg-navy-900/35">
+        <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+            <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+                <div>
+                    <p class="<?= $eyebrow ?>">
+                        <span class="h-px w-6 bg-gold/60"></span>
+                        Food &amp; Drinks
+                    </p>
+                    <h2 class="mt-3 font-serif text-3xl font-bold text-white sm:text-5xl">Browse Our Menu</h2>
+                </div>
+                <p class="max-w-md text-sm leading-relaxed text-slate-400 sm:text-base">
+                    Explore a selection of kitchen favorites. Open the full menu for all dishes, drinks, and bar selections. Prices are in Philippine pesos.
+                </p>
+            </div>
+
+            <div class="mt-12 grid items-start gap-5 md:grid-cols-2">
+                <?php foreach (array_slice($fullMenu, 0, 4) as [$category, $items]): ?>
+                    <section class="rounded-3xl border border-white/10 bg-white/[0.025] p-6 sm:p-7">
+                        <h3 class="border-b border-white/10 pb-4 font-serif text-2xl font-semibold text-gold"><?= e($category) ?></h3>
+                        <ul class="divide-y divide-white/[0.07]">
+                            <?php foreach ($items as [$name, $description, $price]): ?>
+                                <li class="flex items-start justify-between gap-4 py-4 last:pb-0">
+                                    <div class="min-w-0">
+                                        <p class="font-medium text-white"><?= e($name) ?></p>
+                                        <?php if ($description !== ''): ?>
+                                            <p class="mt-1 text-xs leading-relaxed text-slate-400"><?= e($description) ?></p>
+                                        <?php endif; ?>
+                                    </div>
+                                    <span class="shrink-0 text-right text-sm font-medium text-gold"><?= e($price) ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </section>
+                <?php endforeach; ?>
+
+            </div>
+
+            <details class="group mt-8">
+                <summary class="mx-auto flex w-fit cursor-pointer list-none items-center justify-center gap-3 rounded-full border border-gold/40 bg-gold/10 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold transition duration-300 hover:-translate-y-0.5 hover:bg-gold hover:text-navy-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy-950">
+                    <span class="group-open:hidden">See the Full Menu</span>
+                    <span class="hidden group-open:inline">Show Less</span>
+                    <svg class="h-4 w-4 transition-transform duration-300 group-open:rotate-180" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </summary>
+                <div class="mt-8 grid items-start gap-5 md:grid-cols-2">
+                    <?php foreach (array_slice($fullMenu, 4) as [$category, $items]): ?>
+                        <section class="rounded-3xl border border-white/10 bg-white/[0.025] p-6 sm:p-7">
+                            <h3 class="border-b border-white/10 pb-4 font-serif text-2xl font-semibold text-gold"><?= e($category) ?></h3>
+                            <ul class="divide-y divide-white/[0.07]">
+                                <?php foreach ($items as [$name, $description, $price]): ?>
+                                    <li class="flex items-start justify-between gap-4 py-4 last:pb-0">
+                                        <div class="min-w-0">
+                                            <p class="font-medium text-white"><?= e($name) ?></p>
+                                            <?php if ($description !== ''): ?>
+                                                <p class="mt-1 text-xs leading-relaxed text-slate-400"><?= e($description) ?></p>
+                                            <?php endif; ?>
+                                        </div>
+                                        <span class="shrink-0 text-right text-sm font-medium text-gold"><?= e($price) ?></span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </section>
+                    <?php endforeach; ?>
+                </div>
+            </details>
+        </div>
+    </section>
+
     <!-- Atmosphere / Vibe -->
     <section id="vibe" class="scroll-mt-28 border-y border-white/[0.08] bg-navy-900/40">
         <div class="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
@@ -363,16 +629,25 @@ $eyebrow  = 'inline-flex items-center gap-3 text-[11px] font-semibold uppercase 
                 </dl>
             </div>
 
-            <!-- Right CTA -->
+            <!-- Reservations & Map -->
             <div class="relative flex flex-col justify-center bg-gradient-to-br from-gold/[0.08] via-navy-950/90 to-navy-950 p-8 sm:p-11 lg:p-14">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.25em] text-gold">Reservations &amp; Takeout</p>
                 <h3 class="mt-3 font-serif text-3xl font-bold text-white sm:text-4xl">Join us tonight</h3>
                 <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
                     Whether you're stopping in for afternoon comfort food or late-night drinks with friends, give us a quick call and we'll have your table ready.
                 </p>
-                <div class="mt-9 flex flex-col gap-3.5 sm:flex-row">
+                <div class="mt-7">
                     <a href="tel:<?= e($site['tel']) ?>" class="<?= $btnGold ?>">Call <?= e($site['phone']) ?></a>
-                    <a href="<?= e($site['maps']) ?>" target="_blank" rel="noopener noreferrer" class="<?= $btnGhost ?>">Open in Maps</a>
+                </div>
+                <div class="mt-7 overflow-hidden rounded-2xl border border-white/10 shadow-xl shadow-black/30">
+                    <iframe
+                        src="<?= e($mapEmbed) ?>"
+                        title="<?= e($site['name']) ?> location map"
+                        class="h-56 w-full border-0 sm:h-64"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen
+                    ></iframe>
                 </div>
             </div>
         </div>
