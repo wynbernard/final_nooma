@@ -1,0 +1,2 @@
+ALTER TABLE inventory
+    ADD COLUMN stock DECIMAL(12,2) NULL DEFAULT NULL AFTER quantity;
