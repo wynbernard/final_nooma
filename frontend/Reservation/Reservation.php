@@ -2,6 +2,9 @@
 <?php
 require_once __DIR__ . '/../../backend/Reservation/Reservation.php';
 
+$currentRole = strtolower(trim((string) ($currentUser['role'] ?? '')));
+$canManageDayBlocks = in_array($currentRole, ['admin', 'manager'], true);
+
 $reservationJsPath = __DIR__ . '/../js/Reservation.js';
 $reservationJsVersion = file_exists($reservationJsPath)
     ? (string) filemtime($reservationJsPath)
@@ -25,7 +28,7 @@ $monthYear = e($monthDate->format('F Y'));
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <link rel="stylesheet" href="../css/reservation.css">
+    <link rel="stylesheet" href="../css/Reservation.css">
 </head>
 
 <body class="min-h-screen text-slate-900">
@@ -34,7 +37,7 @@ $monthYear = e($monthDate->format('F Y'));
 
     <?php require_once __DIR__ . '/../includes/sidebar.php'; ?>
 
-    <div class="flex min-w-0 flex-1 flex-col lg:ml-64">
+    <div class="page-layout flex min-w-0 flex-1 flex-col lg:ml-64">
 
         <?php require_once __DIR__ . '/../includes/navbar.php'; ?>
 
@@ -85,18 +88,18 @@ $monthYear = e($monthDate->format('F Y'));
             </div>
 
             <!-- CALENDAR AND BOOKINGS -->
-            <div class="grid grid-cols-1 gap-5 2xl:grid-cols-3">
+            <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
 
                 <!-- CALENDAR GRID -->
-                <section class="min-w-0 rounded-xl border border-slate-300 bg-white p-4 md:p-5 2xl:col-span-2">
+                <section class="min-w-0 rounded-xl border border-slate-300 bg-white p-3 md:p-4">
 
-                    <div class="mb-6">
+                    <div class="mb-4">
                         <h2 class="text-base font-semibold text-slate-900">
                             Calendar Grid
                         </h2>
                     </div>
 
-                    <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                    <div class="grid grid-cols-7 gap-1 sm:gap-1.5">
 
                         <!-- WEEKDAYS: SUNDAY FIRST -->
                         <?php foreach (
@@ -124,13 +127,14 @@ $monthYear = e($monthDate->format('F Y'));
 
                             $isToday = $dateKey === $today;
                             $isPastDate = $dateKey < $today;
+                            $isBlockedDate = isset($blockedDateLookup[$dateKey]);
                             $isInitial = $dateKey === $initialDate;
                             ?>
 
                             <button
                                 type="button"
                                 data-calendar-date="<?= e($dateKey) ?>"
-                                class="calendar-day <?= $isToday ? 'today' : '' ?> <?= $isInitial ? 'selected' : '' ?>">
+                                class="calendar-day <?= $isToday ? 'today' : '' ?> <?= $isBlockedDate ? 'day-blocked' : '' ?> <?= $isInitial ? 'selected' : '' ?>">
 
                                 <!-- DAY NUMBER -->
                                 <div class="flex items-center justify-between">
@@ -153,7 +157,7 @@ $monthYear = e($monthDate->format('F Y'));
 
                                 <!-- AVAILABILITY -->
                                 <span class="availability-label mt-auto">
-                                    <?= $isPastDate ? 'Past date' : 'Available' ?>
+                                    <?= $isPastDate ? 'Past date' : ($isBlockedDate ? 'Blocked' : 'Available') ?>
                                 </span>
 
                             </button>
@@ -165,10 +169,10 @@ $monthYear = e($monthDate->format('F Y'));
                 </section>
 
                 <!-- DAILY BOOKINGS PANEL -->
-                <aside class="flex min-h-[500px] flex-col rounded-xl border border-slate-300 bg-white">
+                <aside class="flex min-h-[400px] flex-col rounded-xl border border-slate-300 bg-white sm:min-h-[500px]">
 
                     <!-- PANEL HEADER -->
-                    <div class="flex items-center justify-between gap-3 border-b border-slate-100 p-4">
+                    <div class="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch 2xl:flex-row 2xl:items-center">
 
                        <div class="flex min-w-0 items-center gap-3">
                             <i class="fa-regular fa-calendar-check text-slate-700"></i>
@@ -182,21 +186,36 @@ $monthYear = e($monthDate->format('F Y'));
                                 Bookings for <?= e($initialDate) ?>
                             </button>
                         </div>
-                       <div class="flex shrink-0 items-center gap-2">
+                       <div class="flex shrink-0 flex-wrap items-center gap-2">
                             <button
                                 type="button"
                                 id="asideAddReservationBtn"
                                 data-date="<?= e($initialDate) ?>"
-                                <?= $initialDate < $today ? 'disabled title="Reservations cannot be added for past dates"' : '' ?>
-                                class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-white <?= $initialDate < $today ? 'cursor-not-allowed bg-slate-400' : 'bg-slate-900 hover:bg-slate-800' ?>">
+                                <?= $initialDate < $today || isset($blockedDateLookup[$initialDate]) ? 'disabled title="Reservations cannot be added for this date"' : '' ?>
+                                class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-white <?= $initialDate < $today || isset($blockedDateLookup[$initialDate]) ? 'cursor-not-allowed bg-slate-400' : 'bg-slate-900 hover:bg-slate-800' ?>">
                                 <i class="fa-solid fa-plus"></i>
                                 Add Reservation
                             </button>
 
-                            <a href="create.php"
-                            class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                                Make available
-                            </a>
+                            <?php if ($canManageDayBlocks): ?>
+                                <?php $initialDateIsBlocked = isset($blockedDateLookup[$initialDate]); ?>
+                                <form
+                                    id="dayBlockForm"
+                                    method="POST"
+                                    action="../../backend/Reservation/ReservationDayBlock.php">
+                                    <input type="hidden" name="_csrf" value="<?= e((string) ($_SESSION['csrf'] ?? '')) ?>">
+                                    <input type="hidden" id="dayBlockDate" name="block_date" value="<?= e($initialDate) ?>">
+                                    <input type="hidden" id="dayBlockAction" name="action" value="<?= $initialDateIsBlocked ? 'unblock' : 'block' ?>">
+                                    <button
+                                        type="submit"
+                                        id="toggleDayBlockBtn"
+                                        class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 <?= $initialDateIsBlocked ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 hover:bg-rose-100' ?>"
+                                        <?= $initialDate < $today && !$initialDateIsBlocked ? 'disabled title="Past dates are already unavailable"' : '' ?>>
+                                        <?= $initialDateIsBlocked ? 'Unblock day' : 'Block day' ?>
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+
                         </div>
 
                     </div>
@@ -235,6 +254,7 @@ $monthYear = e($monthDate->format('F Y'));
 <script>
     window.reservationCalendarData = {
         events: <?= $calendarJson ?>,
+        blockedDates: <?= $blockedDatesJson ?>,
         initialDate: <?= json_encode($initialDate) ?>,
         today: <?= json_encode($today) ?>,
         activeTableCount: <?= json_encode(count($availableTables)) ?>
@@ -263,6 +283,53 @@ $monthYear = e($monthDate->format('F Y'));
             </button>
         </header>
         <div id="reservationDetailsContent" class="flex flex-col gap-5 p-5"></div>
+    </section>
+</div>
+
+<div
+    id="blockDayConfirmModal"
+    class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/60 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="blockDayConfirmTitle"
+    aria-describedby="blockDayConfirmMessage">
+    <section class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+        <div class="flex items-start gap-4">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-700">
+                <i class="fa-solid fa-calendar-xmark"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <h2 id="blockDayConfirmTitle" class="text-lg font-bold text-slate-900">
+                    Block reservations for this day?
+                </h2>
+                <p id="blockDayConfirmMessage" class="mt-2 text-sm leading-6 text-slate-600">
+                    New reservations will be stopped for
+                    <span id="blockDayConfirmDate" class="font-semibold text-slate-800"></span>.
+                    Existing bookings will remain unchanged.
+                </p>
+            </div>
+            <button
+                type="button"
+                id="closeBlockDayConfirmModal"
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                aria-label="Close confirmation">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="mt-6 flex justify-end gap-3">
+            <button
+                type="button"
+                id="cancelBlockDayConfirm"
+                class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                Cancel
+            </button>
+            <button
+                type="button"
+                id="confirmBlockDay"
+                class="rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-800">
+                Block day
+            </button>
+        </div>
     </section>
 </div>
 

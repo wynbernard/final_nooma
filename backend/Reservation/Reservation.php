@@ -5,6 +5,7 @@ date_default_timezone_set('Asia/Manila');
 
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/conn.php';
+require_once __DIR__ . '/ReservationDayBlockStorage.php';
 
 // =========================================================================
 // 1. AUTHENTICATION
@@ -30,6 +31,7 @@ if (!$pdo instanceof PDO) {
 
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+ensureReservationDayBlocksTable($pdo);
 
 // =========================================================================
 // 3. HELPER FUNCTION
@@ -144,6 +146,20 @@ $stmt->execute([
 ]);
 
 $reservations = $stmt->fetchAll();
+
+$blockedDatesStmt = $pdo->prepare("
+    SELECT block_date
+    FROM reservation_day_blocks
+    WHERE block_date >= :month_start
+      AND block_date < :next_month
+    ORDER BY block_date ASC
+");
+$blockedDatesStmt->execute([
+    ':month_start' => $monthStart,
+    ':next_month' => $nextMonth,
+]);
+$blockedDates = array_map('strval', $blockedDatesStmt->fetchAll(PDO::FETCH_COLUMN));
+$blockedDateLookup = array_fill_keys($blockedDates, true);
 
 // =========================================================================
 // 5A. FETCH ACTIVE TABLES FOR RESERVATION ASSIGNMENT
@@ -288,6 +304,14 @@ foreach ($monthlyReservations as $reservation) {
 
 $calendarJson = json_encode(
     $calendarEvents,
+    JSON_HEX_TAG |
+    JSON_HEX_APOS |
+    JSON_HEX_AMP |
+    JSON_HEX_QUOT |
+    JSON_THROW_ON_ERROR
+);
+$blockedDatesJson = json_encode(
+    $blockedDates,
     JSON_HEX_TAG |
     JSON_HEX_APOS |
     JSON_HEX_AMP |

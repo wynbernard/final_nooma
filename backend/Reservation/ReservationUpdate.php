@@ -5,6 +5,7 @@ date_default_timezone_set('Asia/Manila');
 
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/conn.php';
+require_once __DIR__ . '/ReservationDayBlockStorage.php';
 
 // =========================================================================
 // 1. AUTHENTICATION & METHOD CHECK
@@ -41,6 +42,7 @@ $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 if (defined('PDO::MYSQL_ATTR_USE_BUFFERED_QUERY')) {
     $pdo->setAttribute(PDO::MYSQL_ATTR_USE_BUFFERED_QUERY, false);
 }
+ensureReservationDayBlocksTable($pdo);
 
 // =========================================================================
 // 3. EXTRACT & VALIDATE INPUTS
@@ -192,7 +194,7 @@ try {
     $pdo->beginTransaction();
 
     $existingResStmt = $pdo->prepare("
-        SELECT reservation_id, reservation_code, customer_id
+        SELECT reservation_id, reservation_code, customer_id, DATE(start_at) AS existing_reservation_date
         FROM reservations
         WHERE reservation_id = :reservation_id
         LIMIT 1
@@ -203,6 +205,21 @@ try {
 
     if (!$existingRes) {
         throw new RuntimeException('Reservation not found.');
+    }
+
+    if ($reservationDate !== (string) $existingRes['existing_reservation_date']) {
+        $blockedDayStmt = $pdo->prepare("
+            SELECT block_date
+            FROM reservation_day_blocks
+            WHERE block_date = :block_date
+            LIMIT 1
+        ");
+        $blockedDayStmt->execute([':block_date' => $reservationDate]);
+        $isBlockedDay = $blockedDayStmt->fetchColumn() !== false;
+        $blockedDayStmt->closeCursor();
+        if ($isBlockedDay) {
+            throw new RuntimeException('Reservations cannot be moved to a blocked day.');
+        }
     }
 
     $statusStmt = $pdo->prepare("
