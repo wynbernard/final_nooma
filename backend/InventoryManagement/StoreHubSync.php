@@ -1,8 +1,11 @@
 <?php
 declare(strict_types=1);
 
+use PHPMailer\PHPMailer\PHPMailer;
+
 require_once __DIR__ . '/../database/session.php';
 require_once __DIR__ . '/../database/conn.php';
+require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -237,7 +240,69 @@ function storeHubParseDate(string $value, DateTimeZone $timezone): DateTimeImmut
     return $date;
 }
 
-if (auth() === null) {
+/**
+ * Sends the "sync successful" notification.
+ * Returns false when mail is not configured, true when sent.
+ * Throws on SMTP failure; the caller decides how to handle it.
+ */
+function storeHubSendSuccessEmail(array $summary): bool
+{
+    $to = trim(storeHubEnv('MAIL_TO'));
+    $host = trim(storeHubEnv('MAIL_HOST'));
+    if ($to === '' || $host === '') {
+        return false;
+    }
+
+    $username = storeHubEnv('MAIL_USERNAME');
+    $from = trim(storeHubEnv('MAIL_FROM')) ?: $username;
+
+    $mail = new PHPMailer(true);
+    $mail->isSMTP();
+    $mail->Host = $host;
+    $mail->SMTPAuth = true;
+    $mail->Username = $username;
+    $mail->Password = storeHubEnv('MAIL_PASSWORD');
+    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+    $mail->Port = (int) (storeHubEnv('MAIL_PORT') ?: 587);
+    $mail->Timeout = 15;
+    $mail->CharSet = 'UTF-8';
+
+    $mail->setFrom($from, 'Inventory Sync');
+    $mail->addAddress($to);
+
+    $mail->Subject = 'StoreHub sync successful: ' . $summary['date'];
+
+    $lines = [
+        'StoreHub sync completed successfully.',
+        '',
+        'Date: ' . $summary['date'],
+        'Menu products synced: ' . $summary['menuProducts'],
+        'New menu items inserted: ' . $summary['menuInserted'],
+        'Ingredients deducted: ' . $summary['ingredientsDeducted'],
+        'Skipped transactions: ' . $summary['skipped'],
+    ];
+    foreach ($summary['byDepartment'] as $department => $count) {
+        $lines[] = "$department items: $count";
+    }
+    if ($summary['unitWarnings'] !== []) {
+        $lines[] = '';
+        $lines[] = 'Unit warnings (' . count($summary['unitWarnings']) . '):';
+        foreach ($summary['unitWarnings'] as $warning) {
+            $lines[] = '- ' . $warning;
+        }
+    }
+    $mail->Body = implode("\n", $lines);
+
+    $mail->send();
+    return true;
+}
+
+// Scheduled runs (Hostinger cron) authenticate with a secret header instead of a login session.
+$cronSecret = storeHubEnv('CRON_SECRET');
+$providedCronToken = (string) ($_SERVER['HTTP_X_CRON_TOKEN'] ?? '');
+$isCron = $cronSecret !== '' && $providedCronToken !== '' && hash_equals($cronSecret, $providedCronToken);
+
+if (!$isCron && auth() === null) {
     storeHubRespond(401, ['success' => false, 'message' => 'Authentication required.']);
 }
 
@@ -272,11 +337,15 @@ try {
     if (!is_array($payload)) {
         storeHubRespond(400, ['success' => false, 'message' => 'Request body must be valid JSON.']);
     }
-    $date = (string) ($payload['date'] ?? $date);
+    // At 12:00 AM the business day that just ended is "yesterday" in Manila time.
+    $defaultDate = $isCron
+        ? (new DateTimeImmutable('yesterday', $timezone))->format('Y-m-d')
+        : $date;
+    $date = (string) ($payload['date'] ?? $defaultDate);
     storeHubParseDate($date, $timezone);
 
     $csrf = (string) ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
-    if (!hash_equals((string) ($_SESSION['csrf'] ?? ''), $csrf)) {
+    if (!$isCron && !hash_equals((string) ($_SESSION['csrf'] ?? ''), $csrf)) {
         storeHubRespond(403, ['success' => false, 'message' => 'Invalid CSRF token.']);
     }
 
@@ -501,18 +570,33 @@ try {
     ]);
     $pdo->commit();
 
-    storeHubRespond(200, [
-        'success' => true,
-        'data' => [
-            'date' => $date,
-            'menuInserted' => $menuInserted,
-            'menuProducts' => count($menuIds),
-            'ingredientsDeducted' => count($ingredientUsage),
-            'unitWarnings' => $unitWarnings,
-            'skipped' => $skipped,
-            'byDepartment' => $byDepartment,
-        ],
-    ]);
+    $result = [
+        'date' => $date,
+        'menuInserted' => $menuInserted,
+        'menuProducts' => count($menuIds),
+        'ingredientsDeducted' => count($ingredientUsage),
+        'unitWarnings' => $unitWarnings,
+        'skipped' => $skipped,
+        'byDepartment' => $byDepartment,
+    ];
+
+    // Email only after the commit succeeds. A mail failure must never turn a
+    // successful sync into an error response, so it is caught and logged.
+    $emailSent = false;
+    $emailError = null;
+    try {
+        $emailSent = storeHubSendSuccessEmail($result);
+        if (!$emailSent) {
+            $emailError = 'Mail is not configured (MAIL_HOST or MAIL_TO is empty).';
+        }
+    } catch (Throwable $mailError) {
+        $emailError = $mailError->getMessage();
+        error_log('[storehub_sync] email failed: ' . $emailError);
+    }
+    $result['emailSent'] = $emailSent;
+    $result['emailError'] = $emailError;
+
+    storeHubRespond(200, ['success' => true, 'data' => $result]);
 } catch (InvalidArgumentException $exception) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

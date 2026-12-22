@@ -312,23 +312,24 @@ foreach ($ingredientRows as $ingredientRow) {
                             class="mt-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-navy-700"
                         >
                     </div>
-                    <button
+                    <!-- <button
                         type="button"
                         id="storehub_sync_button"
                         class="inline-flex items-center justify-center gap-2 rounded-lg bg-navy-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-900 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         <i class="fa-solid fa-rotate"></i>
                         <span>Test StoreHub Sync</span>
-                    </button>
+                    </button> -->
                 </div>
             </div>
-            <p class="mb-4 text-sm text-amber-800">
+            <!-- <p class="mb-4 text-sm text-amber-800">
                 Testing runs a real sync for the selected date: it adds missing products and deducts mapped ingredient stock.
-                Re-running the date will not double-deduct.
-            </p>
+                Re-running the date will not double-deduct. A notification email is sent after each successful sync.
+            </p> -->
             <div id="storehub_sync_result" class="mb-6 hidden rounded-xl border p-4 text-sm" role="status" aria-live="polite">
                 <p id="storehub_sync_summary" class="font-semibold"></p>
                 <p id="storehub_sync_departments" class="mt-1"></p>
+                <p id="storehub_sync_email" class="mt-1"></p>
                 <ul id="storehub_sync_warnings" class="mt-2 list-inside list-disc text-amber-800"></ul>
                 <button type="button" id="storehub_sync_refresh" class="mt-3 hidden rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-white">
                     Refresh Products
@@ -546,6 +547,7 @@ foreach ($ingredientRows as $ingredientRow) {
             const storeHubSyncResult = document.getElementById('storehub_sync_result');
             const storeHubSyncSummary = document.getElementById('storehub_sync_summary');
             const storeHubSyncDepartments = document.getElementById('storehub_sync_departments');
+            const storeHubSyncEmail = document.getElementById('storehub_sync_email');
             const storeHubSyncWarnings = document.getElementById('storehub_sync_warnings');
             const storeHubSyncRefresh = document.getElementById('storehub_sync_refresh');
             const storeHubSyncEndpoint = <?= json_encode(url('/backend/InventoryManagement/StoreHubSync.php'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
@@ -553,12 +555,14 @@ foreach ($ingredientRows as $ingredientRow) {
             storeHubSyncButton?.addEventListener('click', async function () {
                 if (!storeHubSyncDate.value) {
                     storeHubSyncSummary.textContent = 'Choose a sync date first.';
+                    storeHubSyncDepartments.textContent = '';
+                    storeHubSyncEmail.textContent = '';
                     storeHubSyncResult.className = 'mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800';
                     storeHubSyncResult.classList.remove('hidden');
                     return;
                 }
 
-                if (!window.confirm('This performs a real StoreHub sync and can change menu products and inventory stock. Continue?')) {
+                if (!window.confirm('This performs a real StoreHub sync, can change menu products and inventory stock, and sends a notification email. Continue?')) {
                     return;
                 }
 
@@ -566,6 +570,7 @@ foreach ($ingredientRows as $ingredientRow) {
                 storeHubSyncButton.querySelector('span').textContent = 'Syncing...';
                 storeHubSyncResult.classList.add('hidden');
                 storeHubSyncWarnings.textContent = '';
+                storeHubSyncEmail.textContent = '';
                 storeHubSyncRefresh.classList.add('hidden');
 
                 try {
@@ -592,6 +597,13 @@ foreach ($ingredientRows as $ingredientRow) {
                         `Sync complete: ${data.menuInserted || 0} new product(s), ${data.menuProducts || 0} menu product(s) checked, and ${data.ingredientsDeducted || 0} ingredient stock item(s) adjusted.`;
                     storeHubSyncDepartments.textContent = departments ? `Products by department — ${departments}` : '';
 
+                    storeHubSyncEmail.textContent = data.emailSent
+                        ? 'Notification email sent.'
+                        : 'Notification email was NOT sent: ' + (data.emailError || 'unknown error');
+                    storeHubSyncEmail.className = data.emailSent
+                        ? 'mt-1 font-medium text-green-800'
+                        : 'mt-1 font-medium text-amber-800';
+
                     (data.unitWarnings || []).forEach((warning) => {
                         const item = document.createElement('li');
                         item.textContent = warning;
@@ -604,6 +616,7 @@ foreach ($ingredientRows as $ingredientRow) {
                 } catch (error) {
                     storeHubSyncSummary.textContent = error instanceof Error ? error.message : 'StoreHub sync failed.';
                     storeHubSyncDepartments.textContent = '';
+                    storeHubSyncEmail.textContent = '';
                     storeHubSyncResult.className = 'mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800';
                     storeHubSyncResult.classList.remove('hidden');
                 } finally {
