@@ -124,10 +124,9 @@ $mapEmbed = 'https://maps.google.com/maps?q=' . rawurlencode($site['name'] . ' '
         </nav>
 
         <div class="flex items-center gap-2">
-            <a href="tel:<?= e($site['tel']) ?>" class="whitespace-nowrap rounded-full border border-gold/40 bg-gold/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-gold transition duration-300 hover:bg-gold hover:text-navy-950 sm:px-5">
-                <span class="sm:hidden">Reserve</span>
-                <span class="hidden sm:inline"><?= e($site['phone']) ?></span>
-            </a>
+            <button type="button" data-open-reservation class="whitespace-nowrap rounded-full border border-gold/40 bg-gold/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-gold transition duration-300 hover:bg-gold hover:text-navy-950 sm:px-5">
+                Reserve a table
+            </button>
             <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu" class="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.03] text-white transition hover:border-gold/50 lg:hidden">
                 <span class="flex flex-col gap-1.5" aria-hidden="true">
                     <span class="block h-[1.5px] w-4 bg-white"></span>
@@ -261,9 +260,9 @@ $carousels = [
                     </p>
                 </div>
 
-                <a href="tel:<?= e($site['tel']) ?>" class="mt-1 inline-flex w-full items-center justify-center rounded-full border border-gold/50 bg-gold px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-navy-950 shadow-lg shadow-gold/20 transition duration-300 hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                <button type="button" data-open-reservation class="mt-1 inline-flex w-full items-center justify-center rounded-full border border-gold/50 bg-gold px-5 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-navy-950 shadow-lg shadow-gold/20 transition duration-300 hover:-translate-y-0.5 hover:bg-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                     Reserve a table
-                </a>
+                </button>
             </aside>
         </div>
 
@@ -632,10 +631,10 @@ $carousels = [
                 <p class="text-sm font-semibold tracking-wide text-gold">Reservations &amp; takeout</p>
                 <h3 class="mt-3 font-serif text-3xl font-bold text-white sm:text-4xl">Join us tonight</h3>
                 <p class="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
-                    Whether you're stopping in for afternoon comfort food or late-night drinks with friends, give us a quick call and we'll have your table ready.
+                    Whether you're stopping in for afternoon comfort food or late-night drinks with friends, send us a reservation request and we'll follow up by email.
                 </p>
                 <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-                    <a href="tel:<?= e($site['tel']) ?>" class="<?= $btnGold ?>">Call <?= e($site['phone']) ?></a>
+                    <button type="button" data-open-reservation class="<?= $btnGold ?>">Reserve a table</button>
                     <a href="<?= e($site['maps']) ?>" target="_blank" rel="noopener noreferrer" class="<?= $btnGhost ?>">Get directions</a>
                 </div>
                 <div class="mt-7 overflow-hidden rounded-2xl border border-white/10 shadow-xl shadow-black/30">
@@ -660,9 +659,99 @@ $carousels = [
     </div>
 </footer>
 
+<!-- Public reservation request modal -->
+<div id="public-reservation-modal" class="fixed inset-0 z-[70] hidden items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm" data-csrf-token="<?= e((string) ($_SESSION['csrf'] ?? '')) ?>">
+    <button type="button" data-close-reservation class="absolute inset-0 h-full w-full cursor-default" aria-label="Close reservation dialog"></button>
+    <section role="dialog" aria-modal="true" aria-labelledby="public-reservation-title" class="relative z-10 my-auto max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/10 bg-navy-900 p-6 shadow-2xl sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Nooma Kitchen + Bar</p>
+                <h2 id="public-reservation-title" class="mt-2 font-serif text-3xl font-bold text-white">Request a reservation</h2>
+                <p class="mt-2 text-sm text-slate-400">Enter your details first. We’ll email a verification code before sending your request to the restaurant.</p>
+            </div>
+            <button type="button" data-close-reservation aria-label="Close" class="rounded-full border border-white/15 px-3 py-1 text-slate-300 hover:text-white">✕</button>
+        </div>
+
+        <form id="public-reservation-form" class="mt-6 grid gap-4 sm:grid-cols-2" novalidate>
+            <label class="text-sm text-slate-300 sm:col-span-2">Full name
+                <input id="public-reservation-name" name="customer_name" type="text" maxlength="150" autocomplete="name" required class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold">
+            </label>
+            <label class="text-sm text-slate-300">Email
+                <input id="public-reservation-email" name="email" type="email" maxlength="254" autocomplete="email" required class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold">
+            </label>
+            <label class="text-sm text-slate-300">Phone (optional)
+                <input name="phone_number" type="tel" maxlength="40" autocomplete="tel" class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold">
+            </label>
+            <label class="text-sm text-slate-300">Guests
+                <input id="public-reservation-guests" name="party_size" type="number" min="1" max="200" value="2" required class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold">
+            </label>
+            <label class="text-sm text-slate-300">Date
+                <input id="public-reservation-date" name="reservation_date" type="date" min="<?= e(date('Y-m-d')) ?>" required class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold">
+            </label>
+            <label class="text-sm text-slate-300">Duration
+                <select id="public-reservation-duration" name="duration_minutes" required class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold">
+                    <option value="60">1 hour</option>
+                    <option value="90">1.5 hours</option>
+                    <option value="120" selected>2 hours</option>
+                    <option value="180">3 hours</option>
+                </select>
+            </label>
+            <label class="text-sm text-slate-300">Available time
+                <select id="public-reservation-time" name="start_time" required disabled class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold">
+                    <option value="">Select a date and guest count</option>
+                </select>
+            </label>
+            <label class="text-sm text-slate-300">Available table
+                <select id="public-reservation-table" name="table_id" required disabled class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold">
+                    <option value="">Select an available time first</option>
+                </select>
+            </label>
+            <label class="text-sm text-slate-300 sm:col-span-2">Occasion (optional)
+                <input name="occasion" type="text" maxlength="150" class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold">
+            </label>
+            <label class="text-sm text-slate-300 sm:col-span-2">Special requests (optional)
+                <textarea name="special_requests" rows="2" maxlength="500" class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-white outline-none focus:border-gold"></textarea>
+            </label>
+            <p id="public-reservation-availability" class="text-sm text-slate-400 sm:col-span-2" aria-live="polite">Choose a date and guest count to see available times.</p>
+
+            <div class="flex flex-col-reverse gap-3 pt-2 sm:col-span-2 sm:flex-row sm:justify-end">
+                <button type="button" data-close-reservation class="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-slate-200 hover:border-white/30">Cancel</button>
+                <button id="public-reservation-submit" type="submit" class="rounded-full bg-gold px-6 py-3 text-sm font-bold text-navy-950 transition hover:bg-amber-300">Send verification code</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<div id="public-reservation-code-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <button type="button" data-code-back class="absolute inset-0 h-full w-full cursor-default" aria-label="Return to reservation details"></button>
+    <section role="dialog" aria-modal="true" aria-labelledby="public-reservation-code-title" class="relative z-10 w-full max-w-md rounded-3xl border border-white/10 bg-navy-900 p-6 shadow-2xl sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Email verification</p>
+                <h2 id="public-reservation-code-title" class="mt-2 font-serif text-2xl font-bold text-white">Check your inbox</h2>
+            </div>
+            <button type="button" data-code-back aria-label="Back to reservation details" class="rounded-full border border-white/15 px-3 py-1 text-slate-300 hover:text-white">✕</button>
+        </div>
+        <p id="public-reservation-code-email" class="mt-3 break-all text-sm text-slate-400"></p>
+        <div id="public-reservation-code-loading" class="hidden py-8 text-center" role="status" aria-live="polite">
+            <span class="mx-auto block h-10 w-10 animate-spin rounded-full border-4 border-white/15 border-t-gold" aria-hidden="true"></span>
+            <p id="public-reservation-code-loading-text" class="mt-4 text-sm text-slate-300">Sending your verification code…</p>
+        </div>
+        <p id="public-reservation-code-message" class="hidden mt-5 text-sm" role="status" aria-live="polite"></p>
+        <form id="public-reservation-code-form" class="hidden mt-5" novalidate>
+            <label for="public-reservation-code" class="text-sm text-slate-300">6-digit verification code</label>
+            <input id="public-reservation-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required class="mt-1.5 w-full rounded-xl border border-white/15 bg-navy-950 px-4 py-3 text-center text-xl tracking-[0.4em] text-white outline-none focus:border-gold">
+            <button id="public-reservation-code-submit" type="submit" class="mt-4 w-full rounded-full bg-gold px-6 py-3 text-sm font-bold text-navy-950 transition hover:bg-amber-300">Verify code &amp; send request</button>
+        </form>
+        <button id="public-reservation-code-resend" type="button" class="hidden mt-4 text-sm font-semibold text-gold underline underline-offset-4">Send a new code</button>
+        <button id="public-reservation-code-retry" type="button" class="hidden mt-4 text-sm font-semibold text-gold underline underline-offset-4">Try sending the code again</button>
+        <button id="public-reservation-code-back" type="button" data-code-back class="mt-5 w-full rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-slate-200 hover:border-white/30">Back to reservation details</button>
+    </section>
+</div>
+
 <!-- Mobile action bar -->
 <div class="fixed inset-x-3 bottom-3 z-40 flex gap-2 rounded-full border border-white/15 bg-navy-950/90 p-1.5 shadow-2xl shadow-black/70 backdrop-blur-xl lg:hidden">
-    <a href="tel:<?= e($site['tel']) ?>" class="flex-1 rounded-full bg-gold py-3 text-center text-xs font-bold uppercase tracking-wider text-navy-950">Call to reserve</a>
+    <button type="button" data-open-reservation class="flex-1 rounded-full bg-gold py-3 text-center text-xs font-bold uppercase tracking-wider text-navy-950">Reserve a table</button>
     <a href="<?= e($site['maps']) ?>" target="_blank" rel="noopener noreferrer" class="flex-1 rounded-full border border-white/15 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white">Directions</a>
 </div>
 
@@ -691,6 +780,305 @@ $carousels = [
             ev.preventDefault();
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
+    });
+})();
+</script>
+<script>
+(function () {
+    var modal = document.getElementById('public-reservation-modal');
+    var form = document.getElementById('public-reservation-form');
+    if (!modal || !form) return;
+
+    var csrf = modal.getAttribute('data-csrf-token') || '';
+    var nameInput = document.getElementById('public-reservation-name');
+    var emailInput = document.getElementById('public-reservation-email');
+    var guestsInput = document.getElementById('public-reservation-guests');
+    var dateInput = document.getElementById('public-reservation-date');
+    var durationInput = document.getElementById('public-reservation-duration');
+    var timeSelect = document.getElementById('public-reservation-time');
+    var tableSelect = document.getElementById('public-reservation-table');
+    var codeModal = document.getElementById('public-reservation-code-modal');
+    var codeEmail = document.getElementById('public-reservation-code-email');
+    var codeLoading = document.getElementById('public-reservation-code-loading');
+    var codeLoadingText = document.getElementById('public-reservation-code-loading-text');
+    var codeMessage = document.getElementById('public-reservation-code-message');
+    var codeForm = document.getElementById('public-reservation-code-form');
+    var codeInput = document.getElementById('public-reservation-code');
+    var codeSubmit = document.getElementById('public-reservation-code-submit');
+    var codeResend = document.getElementById('public-reservation-code-resend');
+    var codeRetry = document.getElementById('public-reservation-code-retry');
+    var codeBack = document.getElementById('public-reservation-code-back');
+    var submitButton = document.getElementById('public-reservation-submit');
+    var availabilityMessage = document.getElementById('public-reservation-availability');
+    var stage = 'details';
+    var slots = [];
+    var availabilityRequestId = 0;
+    var codeRequestPending = false;
+
+    function showCodeMessage(text, isError) {
+        codeMessage.textContent = text;
+        codeMessage.classList.remove('hidden', 'text-red-300', 'text-emerald-300');
+        codeMessage.classList.add(isError ? 'text-red-300' : 'text-emerald-300');
+    }
+
+    function setStage(nextStage) {
+        stage = nextStage;
+        emailInput.readOnly = ['sending_code', 'code', 'verified', 'complete'].indexOf(stage) !== -1;
+        submitButton.textContent = stage === 'details'
+            ? 'Send verification code'
+            : stage === 'code'
+                ? 'Enter verification code'
+                : stage === 'verified'
+                    ? 'Send reservation request'
+                    : 'Request sent';
+        submitButton.disabled = stage === 'complete';
+    }
+
+    function setCodeModalVisible(visible) {
+        codeModal.classList.toggle('hidden', !visible);
+        codeModal.classList.toggle('flex', visible);
+        modal.classList.toggle('hidden', visible);
+        modal.classList.toggle('flex', !visible && stage !== 'complete');
+    }
+
+    function setCodeBusy(text) {
+        codeRequestPending = true;
+        codeLoadingText.textContent = text;
+        codeLoading.classList.remove('hidden');
+        codeMessage.classList.add('hidden');
+        codeForm.classList.add('hidden');
+        codeResend.classList.add('hidden');
+        codeRetry.classList.add('hidden');
+        document.querySelectorAll('[data-code-back]').forEach(function (button) {
+            button.disabled = true;
+        });
+    }
+
+    function setCodeReady(text, isError, showForm, showResend, showRetry) {
+        codeRequestPending = false;
+        codeLoading.classList.add('hidden');
+        codeMessage.classList.add('hidden');
+        codeForm.classList.toggle('hidden', !showForm);
+        codeResend.classList.toggle('hidden', !showResend);
+        codeRetry.classList.toggle('hidden', !showRetry);
+        document.querySelectorAll('[data-code-back]').forEach(function (button) {
+            button.disabled = false;
+        });
+        codeBack.textContent = stage === 'complete' ? 'Done' : 'Back to reservation details';
+        if (text) showCodeMessage(text, isError);
+    }
+
+    async function request(payload) {
+        var response = await fetch('backend/Reservation/PublicReservation.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrf
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+        });
+        var data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'The request could not be completed.');
+        return data;
+    }
+
+    function resetOptions(select, placeholder) {
+        select.replaceChildren(new Option(placeholder, ''));
+        select.disabled = true;
+    }
+
+    function updateTables() {
+        resetOptions(tableSelect, 'Select an available table');
+        var slot = slots.find(function (item) {
+            return item.time === timeSelect.value && String(item.day_offset) === timeSelect.selectedOptions[0].dataset.dayOffset;
+        });
+        if (!slot) return;
+        slot.tables.forEach(function (table) {
+            var option = new Option(table.label + ' (' + table.capacity + ' seats)', String(table.id));
+            tableSelect.add(option);
+        });
+        tableSelect.disabled = slot.tables.length === 0;
+    }
+
+    async function loadAvailability() {
+        var requestId = ++availabilityRequestId;
+        resetOptions(timeSelect, 'Loading available times…');
+        resetOptions(tableSelect, 'Select an available time first');
+        if (!dateInput.value || !guestsInput.value) {
+            availabilityMessage.textContent = 'Choose a date and guest count to see available times.';
+            return;
+        }
+        availabilityMessage.textContent = 'Checking available times and tables…';
+        try {
+            var result = await request({
+                action: 'availability',
+                reservation_date: dateInput.value,
+                party_size: Number(guestsInput.value),
+                duration_minutes: Number(durationInput.value)
+            });
+            if (requestId !== availabilityRequestId) return;
+            slots = result.slots || [];
+            resetOptions(timeSelect, slots.length ? 'Select a time' : 'No available times');
+            slots.forEach(function (slot) {
+                var option = new Option(slot.label, slot.time);
+                option.dataset.dayOffset = String(slot.day_offset);
+                timeSelect.add(option);
+            });
+            timeSelect.disabled = slots.length === 0;
+            availabilityMessage.textContent = slots.length
+                ? 'Choose an available time. Tables shown will fit your party.'
+                : 'No times are available for this date and party size.';
+        } catch (error) {
+            if (requestId !== availabilityRequestId) return;
+            slots = [];
+            availabilityMessage.textContent = error.message;
+        }
+    }
+
+    function openModal() {
+        form.reset();
+        dateInput.value = dateInput.min;
+        codeInput.value = '';
+        codeModal.classList.add('hidden');
+        codeModal.classList.remove('flex');
+        codeMessage.classList.add('hidden');
+        setStage('details');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        loadAvailability();
+        window.setTimeout(function () { nameInput.focus(); }, 0);
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function returnToDetails() {
+        if (codeRequestPending) return;
+        codeModal.classList.add('hidden');
+        codeModal.classList.remove('flex');
+        if (stage === 'complete') return;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    document.querySelectorAll('[data-open-reservation]').forEach(function (button) {
+        button.addEventListener('click', openModal);
+    });
+    modal.querySelectorAll('[data-close-reservation]').forEach(function (button) {
+        button.addEventListener('click', closeModal);
+    });
+    codeModal.querySelectorAll('[data-code-back]').forEach(function (button) {
+        button.addEventListener('click', returnToDetails);
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') return;
+        if (!codeModal.classList.contains('hidden')) returnToDetails();
+        else if (!modal.classList.contains('hidden')) closeModal();
+    });
+
+    [dateInput, guestsInput, durationInput].forEach(function (input) {
+        input.addEventListener('change', loadAvailability);
+    });
+    guestsInput.addEventListener('input', function () {
+        if (Number(guestsInput.value) > Number(guestsInput.max)) guestsInput.value = guestsInput.max;
+    });
+    timeSelect.addEventListener('change', updateTables);
+
+    function showCodeEntry(messageText, isError) {
+        setCodeReady(messageText, isError, true, true, false);
+        codeInput.focus();
+    }
+
+    async function sendCode() {
+        var previousStage = stage;
+        setStage('sending_code');
+        setCodeModalVisible(true);
+        codeEmail.textContent = 'Sending a code to ' + emailInput.value.trim();
+        setCodeBusy('Sending your verification code…');
+        try {
+            var result = await request({ action: 'send_code', email: emailInput.value.trim() });
+            setStage('code');
+            codeInput.value = '';
+            codeEmail.textContent = 'We sent a code to ' + emailInput.value.trim() + '.';
+            showCodeEntry(result.message, false);
+        } catch (error) {
+            setStage(previousStage);
+            codeEmail.textContent = 'We could not send a code to ' + emailInput.value.trim() + '.';
+            if (previousStage === 'code') {
+                showCodeEntry(error.message, true);
+            } else {
+                setCodeReady(error.message, true, false, false, true);
+            }
+        }
+    }
+
+    async function sendReservation() {
+        setCodeModalVisible(true);
+        setCodeBusy('Sending your reservation request…');
+        try {
+            var values = new FormData(form);
+            var slot = timeSelect.selectedOptions[0];
+            var result = await request({
+                action: 'create_reservation',
+                customer_name: values.get('customer_name'),
+                email: emailInput.value.trim(),
+                phone_number: values.get('phone_number'),
+                party_size: Number(values.get('party_size')),
+                reservation_date: values.get('reservation_date'),
+                start_time: values.get('start_time'),
+                start_day_offset: Number(slot.dataset.dayOffset),
+                duration_minutes: Number(values.get('duration_minutes')),
+                table_id: Number(values.get('table_id')),
+                occasion: values.get('occasion'),
+                special_requests: values.get('special_requests')
+            });
+            setStage('complete');
+            codeEmail.textContent = '';
+            setCodeReady(result.message, false, false, false, false);
+        } catch (error) {
+            setStage('verified');
+            codeEmail.textContent = 'Your email is verified. You can return to the details to make changes.';
+            setCodeReady(error.message, true, false, false, false);
+        }
+    }
+
+    codeRetry.addEventListener('click', sendCode);
+    codeResend.addEventListener('click', sendCode);
+    codeForm.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (!codeForm.reportValidity()) return;
+        codeSubmit.disabled = true;
+        setCodeBusy('Verifying your code…');
+        try {
+            var verified = await request({
+                action: 'verify_code',
+                code: codeInput.value.trim()
+            });
+            setStage('verified');
+            codeEmail.textContent = verified.message;
+            await sendReservation();
+        } catch (error) {
+            showCodeEntry(error.message, true);
+        } finally {
+            codeSubmit.disabled = false;
+        }
+    });
+
+    form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        if (stage === 'details') {
+            await sendCode();
+        } else if (stage === 'code') {
+            setCodeModalVisible(true);
+            showCodeEntry('Enter the 6-digit code sent to your email.', false);
+        } else if (stage === 'verified') {
+            setCodeModalVisible(true);
+            await sendReservation();
+        }
     });
 })();
 </script>
